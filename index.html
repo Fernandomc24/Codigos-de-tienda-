@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>Códigos · Tienda</title>
+<meta name="theme-color" content="#12201A">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #12201A;
+    --surface: #1B2C24;
+    --surface-2: #23392E;
+    --green: #57C978;
+    --green-dim: #2F5B41;
+    --amber: #F0A93E;
+    --text: #F2F0E6;
+    --text-dim: #8FA79A;
+    --danger: #E2685A;
+    --radius: 14px;
+  }
+  *{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html,body{ margin:0; padding:0; background:var(--bg); color:var(--text);
+    font-family:'Inter',sans-serif; height:100%; overscroll-behavior-y: contain; }
+  #app{ max-width:480px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column; }
+
+  header{ padding: calc(20px + env(safe-area-inset-top)) 18px 14px; position:sticky; top:0;
+    background:var(--bg); z-index:10; border-bottom:1px solid var(--green-dim); }
+  .brand{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .brand h1{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:19px; margin:0;
+    letter-spacing:0.2px; }
+  .brand .count{ font-size:12px; color:var(--text-dim); font-family:'JetBrains Mono',monospace; }
+
+  .search-wrap{ position:relative; }
+  .search-wrap svg{ position:absolute; left:14px; top:50%; transform:translateY(-50%);
+    width:18px; height:18px; stroke:var(--text-dim); pointer-events:none; }
+  #search{ width:100%; padding:14px 14px 14px 42px; border-radius:12px; border:none;
+    background:var(--surface); color:var(--text); font-size:16px; font-family:'Inter',sans-serif;
+    outline:none; }
+  #search::placeholder{ color:var(--text-dim); }
+  #search:focus{ box-shadow:0 0 0 2px var(--green); }
+
+  main{ flex:1; padding:14px 16px calc(100px + env(safe-area-inset-bottom)); }
+  .empty{ text-align:center; color:var(--text-dim); margin-top:60px; font-size:14px; line-height:1.6; }
+  .empty svg{ width:40px; height:40px; stroke:var(--green-dim); margin-bottom:10px; }
+
+  .item{ display:flex; align-items:center; gap:12px; background:var(--surface);
+    border-radius:var(--radius); padding:12px 12px 12px 16px; margin-bottom:10px;
+    animation:fadein 0.2s ease; }
+  @keyframes fadein{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;} }
+  .item .info{ flex:1; min-width:0; }
+  .item .nombre{ font-size:15px; font-weight:600; margin:0 0 2px; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis; }
+  .item .area{ font-size:12px; color:var(--text-dim); margin:0; }
+  .tag{ font-family:'JetBrains Mono',monospace; font-weight:700; font-size:17px;
+    background:var(--surface-2); color:var(--amber); border-radius:8px; padding:8px 12px;
+    letter-spacing:0.5px; min-width:56px; text-align:center; position:relative; }
+  .tag::before{ content:''; position:absolute; left:-4px; top:50%; transform:translateY(-50%);
+    width:8px; height:8px; border-radius:50%; background:var(--bg); }
+  .del{ background:none; border:none; color:var(--text-dim); padding:6px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; border-radius:8px; }
+  .del:active{ background:var(--surface-2); color:var(--danger); }
+  .del svg{ width:18px; height:18px; }
+
+  .fab{ position:fixed; bottom: calc(24px + env(safe-area-inset-bottom)); right:20px;
+    width:58px; height:58px; border-radius:50%; background:var(--green); color:#0E1913;
+    border:none; display:flex; align-items:center; justify-content:center; cursor:pointer;
+    box-shadow:0 6px 18px rgba(0,0,0,0.4); z-index:20; }
+  .fab svg{ width:26px; height:26px; }
+
+  .overlay{ position:fixed; inset:0; background:rgba(0,0,0,0.55); display:flex;
+    align-items:flex-end; justify-content:center; z-index:30; opacity:0; pointer-events:none;
+    transition:opacity 0.2s ease; }
+  .overlay.show{ opacity:1; pointer-events:auto; }
+  .sheet{ background:var(--surface); width:100%; max-width:480px; border-radius:20px 20px 0 0;
+    padding:22px 20px calc(28px + env(safe-area-inset-bottom)); transform:translateY(20px);
+    transition:transform 0.2s ease; }
+  .overlay.show .sheet{ transform:translateY(0); }
+  .sheet h2{ font-family:'Space Grotesk',sans-serif; font-size:17px; margin:0 0 16px; }
+  .field{ margin-bottom:14px; }
+  .field label{ display:block; font-size:12px; color:var(--text-dim); margin-bottom:6px; }
+  .field input{ width:100%; padding:13px 14px; border-radius:10px; border:1px solid var(--surface-2);
+    background:var(--bg); color:var(--text); font-size:16px; outline:none; font-family:'Inter',sans-serif; }
+  .field input#codigo{ font-family:'JetBrains Mono',monospace; letter-spacing:0.5px; }
+  .field input:focus{ border-color:var(--green); }
+  .err{ font-size:12px; color:var(--danger); margin-top:5px; display:none; }
+  .btn-row{ display:flex; gap:10px; margin-top:18px; }
+  .btn{ flex:1; padding:14px; border-radius:10px; border:none; font-size:15px; font-weight:600;
+    cursor:pointer; font-family:'Inter',sans-serif; }
+  .btn-cancel{ background:var(--surface-2); color:var(--text); }
+  .btn-save{ background:var(--green); color:#0E1913; }
+
+  .toast{ position:fixed; bottom:100px; left:50%; transform:translateX(-50%) translateY(10px);
+    background:var(--surface-2); color:var(--text); padding:10px 18px; border-radius:20px;
+    font-size:13px; opacity:0; pointer-events:none; transition:all 0.25s ease; z-index:40; }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <h1>Códigos de productos</h1>
+      <span class="count" id="count">0 productos</span>
+    </div>
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="search" type="text" placeholder="Buscar producto, ej: tomate" autocomplete="off">
+    </div>
+  </header>
+
+  <main id="lista"></main>
+
+  <button class="fab" id="btnAdd" aria-label="Agregar producto">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  </button>
+
+  <div class="overlay" id="overlay">
+    <div class="sheet">
+      <h2>Nuevo producto</h2>
+      <div class="field">
+        <label for="nombre">Nombre del producto</label>
+        <input id="nombre" type="text" placeholder="Ej: Tomate">
+      </div>
+      <div class="field">
+        <label for="area">Área / categoría (opcional)</label>
+        <input id="area" type="text" placeholder="Ej: Verduras">
+      </div>
+      <div class="field">
+        <label for="codigo">Código</label>
+        <input id="codigo" type="text" inputmode="numeric" placeholder="Ej: 474">
+        <div class="err" id="errMsg"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-cancel" id="btnCancel">Cancelar</button>
+        <button class="btn btn-save" id="btnSave">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+const KEY = 'productos-codigos';
+let productos = [];
+
+const lista = document.getElementById('lista');
+const search = document.getElementById('search');
+const count = document.getElementById('count');
+const overlay = document.getElementById('overlay');
+const nombreInput = document.getElementById('nombre');
+const areaInput = document.getElementById('area');
+const codigoInput = document.getElementById('codigo');
+const errMsg = document.getElementById('errMsg');
+const toast = document.getElementById('toast');
+
+function showToast(msg){
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(()=> toast.classList.remove('show'), 1800);
+}
+
+function normalizar(str){
+  return str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+}
+
+function cargar(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    productos = raw ? JSON.parse(raw) : [];
+  }catch(e){
+    productos = [];
+  }
+  render();
+}
+
+function guardarEnDisco(){
+  try{
+    localStorage.setItem(KEY, JSON.stringify(productos));
+  }catch(e){
+    showToast('No se pudo guardar en este dispositivo.');
+  }
+}
+
+function render(){
+  const q = normalizar(search.value.trim());
+  const filtrados = q
+    ? productos.filter(p => normalizar(p.nombre).includes(q) || p.codigo.includes(q))
+    : productos;
+
+  const ordenados = [...filtrados].sort((a,b)=> a.nombre.localeCompare(b.nombre,'es'));
+
+  count.textContent = productos.length + (productos.length === 1 ? ' producto' : ' productos');
+
+  if(ordenados.length === 0){
+    lista.innerHTML = `<div class="empty">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <p>${productos.length === 0 ? 'Aún no hay productos. Toca + para agregar el primero.' : 'No se encontró ningún producto con ese nombre o código.'}</p>
+    </div>`;
+    return;
+  }
+
+  lista.innerHTML = ordenados.map(p => `
+    <div class="item" data-id="${p.id}">
+      <div class="info">
+        <p class="nombre">${escapeHtml(p.nombre)}</p>
+        ${p.area ? `<p class="area">${escapeHtml(p.area)}</p>` : ''}
+      </div>
+      <div class="tag">${escapeHtml(p.codigo)}</div>
+      <button class="del" aria-label="Eliminar" data-id="${p.id}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+      </button>
+    </div>
+  `).join('');
+
+  lista.querySelectorAll('.del').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const id = btn.dataset.id;
+      productos = productos.filter(p=> p.id !== id);
+      render();
+      guardarEnDisco();
+      showToast('Producto eliminado');
+    });
+  });
+}
+
+function escapeHtml(str){
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+function abrirModal(){
+  nombreInput.value = '';
+  areaInput.value = '';
+  codigoInput.value = '';
+  errMsg.style.display = 'none';
+  overlay.classList.add('show');
+  setTimeout(()=> nombreInput.focus(), 200);
+}
+
+function cerrarModal(){
+  overlay.classList.remove('show');
+}
+
+document.getElementById('btnAdd').addEventListener('click', abrirModal);
+document.getElementById('btnCancel').addEventListener('click', cerrarModal);
+overlay.addEventListener('click', (e)=>{ if(e.target === overlay) cerrarModal(); });
+
+document.getElementById('btnSave').addEventListener('click', ()=>{
+  const nombre = nombreInput.value.trim();
+  const area = areaInput.value.trim();
+  const codigo = codigoInput.value.trim();
+
+  if(!nombre || !codigo){
+    errMsg.textContent = 'Escribe el nombre y el código del producto.';
+    errMsg.style.display = 'block';
+    return;
+  }
+
+  const duplicado = productos.find(p => p.codigo === codigo);
+  if(duplicado){
+    errMsg.textContent = `Ese código ya está usado por "${duplicado.nombre}".`;
+    errMsg.style.display = 'block';
+    return;
+  }
+
+  errMsg.style.display = 'none';
+  productos.push({ id: Date.now().toString(), nombre, area, codigo });
+  cerrarModal();
+  render();
+  guardarEnDisco();
+  showToast('Producto guardado');
+});
+
+search.addEventListener('input', render);
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+
+cargar();
+</script>
+</body>
+</html>
